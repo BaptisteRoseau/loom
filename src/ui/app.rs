@@ -29,49 +29,7 @@ impl App {
         let content_width = block.inner(area).width.max(1);
         let inner_height = block.inner(area).height;
 
-        let mut lines: Vec<Line> = Vec::new();
-
-        for (i, (role, content)) in self.messages.iter().enumerate() {
-            if i > 0 {
-                lines.push(Line::raw(""));
-            }
-            match role {
-                Role::User => {
-                    lines.push(Line::from(Span::styled("You", Style::new().cyan().bold())));
-                    for line in content.lines() {
-                        lines.push(Line::raw(line.to_string()));
-                    }
-                    if content.is_empty() {
-                        lines.push(Line::raw(""));
-                    }
-                }
-                Role::Assistant => {
-                    lines.push(Line::from(Span::styled(
-                        "llama3.2:3b",
-                        Style::new().green().bold(),
-                    )));
-                    for line in content.lines() {
-                        lines.push(Line::raw(line.to_string()));
-                    }
-                    let is_streaming_tail =
-                        self.streaming && i == self.messages.len().saturating_sub(1);
-                    if is_streaming_tail {
-                        lines.push(Line::from(Span::styled("▌", Style::new().green())));
-                    } else if content.is_empty() {
-                        lines.push(Line::raw(""));
-                    }
-                }
-                Role::System => {
-                    lines.push(Line::from(Span::styled(
-                        "System",
-                        Style::new().yellow().bold(),
-                    )));
-                    for line in content.lines() {
-                        lines.push(Line::raw(line.to_string()));
-                    }
-                }
-            }
-        }
+        let mut lines = self.build_message_lines();
 
         if let Some(err) = &self.error {
             if !lines.is_empty() {
@@ -93,6 +51,65 @@ impl App {
             .wrap(Wrap { trim: false })
             .scroll((scroll, 0))
             .render(area, buf);
+    }
+
+    fn build_message_lines(&self) -> Vec<Line<'static>> {
+        let mut lines: Vec<Line<'static>> = Vec::new();
+        let last = self.messages.len().saturating_sub(1);
+        for (i, (role, content)) in self.messages.iter().enumerate() {
+            if i > 0 {
+                lines.push(Line::raw(""));
+            }
+            let streaming_cursor = self.streaming && i == last;
+            lines.extend(Self::lines_for_role(role, content, streaming_cursor));
+        }
+        lines
+    }
+
+    fn lines_for_role(role: &Role, content: &str, streaming_cursor: bool) -> Vec<Line<'static>> {
+        match role {
+            Role::User => Self::user_lines(content),
+            Role::Assistant => Self::assistant_lines(content, streaming_cursor),
+            Role::System => Self::system_lines(content),
+        }
+    }
+
+    fn user_lines(content: &str) -> Vec<Line<'static>> {
+        let mut lines = vec![Line::from(Span::styled("You", Style::new().cyan().bold()))];
+        for line in content.lines() {
+            lines.push(Line::raw(line.to_string()));
+        }
+        if content.is_empty() {
+            lines.push(Line::raw(""));
+        }
+        lines
+    }
+
+    fn assistant_lines(content: &str, streaming_cursor: bool) -> Vec<Line<'static>> {
+        let mut lines = vec![Line::from(Span::styled(
+            "llama3.2:3b",
+            Style::new().green().bold(),
+        ))];
+        for line in content.lines() {
+            lines.push(Line::raw(line.to_string()));
+        }
+        if streaming_cursor {
+            lines.push(Line::from(Span::styled("▌", Style::new().green())));
+        } else if content.is_empty() {
+            lines.push(Line::raw(""));
+        }
+        lines
+    }
+
+    fn system_lines(content: &str) -> Vec<Line<'static>> {
+        let mut lines = vec![Line::from(Span::styled(
+            "System",
+            Style::new().yellow().bold(),
+        ))];
+        for line in content.lines() {
+            lines.push(Line::raw(line.to_string()));
+        }
+        lines
     }
 
     fn render_input(&self, area: Rect, buf: &mut Buffer) {
