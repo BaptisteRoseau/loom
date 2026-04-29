@@ -1,3 +1,3 @@
 mod app;
 pub mod component;
-mod widgets;
+pub mod widgets;
