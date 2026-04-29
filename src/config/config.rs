@@ -1,10 +1,9 @@
-use clap::Parser as _;
 use crate::config::cli::CliConfig;
-use crate::config::file::{self, FileAnthropicConfig, FileConfig, FileGoogleConfig,
-    FileOllamaConfig, FileOpenAiConfig};
+use crate::config::file::{self, FileConfig};
 use crate::config::providers::{
     AnthropicConfig, GoogleConfig, OllamaConfig, OpenAiConfig, ProviderKind,
 };
+use clap::Parser as _;
 
 pub struct Config {
     pub debug: bool,
@@ -87,8 +86,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::cli::CliConfig;
-    use crate::config::file::{FileAnthropicConfig, FileConfig};
+    use crate::config::file::FileAnthropicConfig;
     use crate::config::providers::ProviderKind;
 
     fn no_debug_cli() -> CliConfig {
@@ -108,7 +106,10 @@ mod tests {
         assert!(config.anthropic.temperature.is_none());
         assert_eq!(config.openai.api_url, "https://api.openai.com/v1");
         assert_eq!(config.openai.temperature, 1.0);
-        assert_eq!(config.google.api_url, "https://generativelanguage.googleapis.com");
+        assert_eq!(
+            config.google.api_url,
+            "https://generativelanguage.googleapis.com"
+        );
         assert_eq!(config.google.model, "gemini-2.0-flash");
         assert_eq!(config.ollama.api_url, "http://localhost:11434");
         assert_eq!(config.ollama.model, "llama3.2");
@@ -122,14 +123,20 @@ mod tests {
 
     #[test]
     fn file_debug_true_sets_debug() {
-        let file_cfg = FileConfig { debug: Some(true), ..Default::default() };
+        let file_cfg = FileConfig {
+            debug: Some(true),
+            ..Default::default()
+        };
         let config = Config::build(no_debug_cli(), file_cfg);
         assert!(config.debug);
     }
 
     #[test]
     fn cli_debug_wins_even_when_file_says_false() {
-        let file_cfg = FileConfig { debug: Some(false), ..Default::default() };
+        let file_cfg = FileConfig {
+            debug: Some(false),
+            ..Default::default()
+        };
         let config = Config::build(CliConfig { debug: true }, file_cfg);
         assert!(config.debug);
     }
@@ -156,7 +163,10 @@ mod tests {
             ..Default::default()
         };
         let config = Config::build(no_debug_cli(), file_cfg);
-        assert!(matches!(config.default_provider, Some(ProviderKind::Anthropic)));
+        assert!(matches!(
+            config.default_provider,
+            Some(ProviderKind::Anthropic)
+        ));
         assert_eq!(config.default_model.as_deref(), Some("claude-opus-4-7"));
     }
 }
