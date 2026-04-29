@@ -1,3 +1,4 @@
+use crate::action::Action;
 use color_eyre::eyre::OptionExt;
 use crossterm::event::Event as CrosstermEvent;
 use futures::{FutureExt, StreamExt};
@@ -10,16 +11,7 @@ const TICK_FPS: f64 = 30.0;
 pub enum Event {
     Tick,
     Crossterm(CrosstermEvent),
-    App(AppEvent),
-}
-
-#[derive(Clone, Debug)]
-pub enum AppEvent {
-    Submit(String),
-    Chunk(String),
-    StreamDone,
-    StreamError(String),
-    Quit,
+    App(Action),
 }
 
 #[derive(Debug)]
@@ -41,10 +33,6 @@ impl EventHandler {
             .recv()
             .await
             .ok_or_eyre("Failed to receive event")
-    }
-
-    pub fn send(&self, app_event: AppEvent) {
-        let _ = self.sender.send(Event::App(app_event));
     }
 
     pub fn sender(&self) -> mpsc::UnboundedSender<Event> {

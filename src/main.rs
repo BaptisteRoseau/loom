@@ -1,15 +1,17 @@
+mod action;
 mod app;
+mod compositor;
 mod config;
 mod event;
 pub mod providers;
 mod ui;
 
 use app::App;
+use compositor::Compositor;
 use config::{Config, providers::ProviderKind};
-use providers::{
-    LlmProvider, anthropic::Anthropic, google::Google, ollama::Ollama, openai::OpenAi,
-};
+use providers::{LlmProvider, anthropic::Anthropic, google::Google, ollama::Ollama, openai::OpenAi};
 use std::sync::Arc;
+use ui::screens::ChatScreen;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
@@ -24,8 +26,12 @@ async fn main() -> color_eyre::Result<()> {
         Some(ProviderKind::Ollama) | None => Arc::new(Ollama::from(config.ollama)),
     };
 
+    let model_name = provider.model_id().to_string();
+    let mut compositor = Compositor::new();
+    compositor.push(Box::new(ChatScreen::new(model_name)));
+
     let terminal = ratatui::init();
-    let result = App::new(provider).run(terminal).await;
+    let result = App::new(compositor, provider).run(terminal).await;
     ratatui::restore();
     result
 }
