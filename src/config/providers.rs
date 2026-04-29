@@ -1,5 +1,5 @@
-use serde::{Deserialize, Serialize};
 use crate::config::defaults::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -131,10 +131,22 @@ mod tests {
 
     #[test]
     fn provider_kind_serializes_to_lowercase() {
-        assert_eq!(serde_json::to_string(&ProviderKind::Anthropic).unwrap(), "\"anthropic\"");
-        assert_eq!(serde_json::to_string(&ProviderKind::OpenAi).unwrap(), "\"openai\"");
-        assert_eq!(serde_json::to_string(&ProviderKind::Google).unwrap(), "\"google\"");
-        assert_eq!(serde_json::to_string(&ProviderKind::Ollama).unwrap(), "\"ollama\"");
+        assert_eq!(
+            serde_json::to_string(&ProviderKind::Anthropic).unwrap(),
+            "\"anthropic\""
+        );
+        assert_eq!(
+            serde_json::to_string(&ProviderKind::OpenAi).unwrap(),
+            "\"openai\""
+        );
+        assert_eq!(
+            serde_json::to_string(&ProviderKind::Google).unwrap(),
+            "\"google\""
+        );
+        assert_eq!(
+            serde_json::to_string(&ProviderKind::Ollama).unwrap(),
+            "\"ollama\""
+        );
     }
 
     #[test]

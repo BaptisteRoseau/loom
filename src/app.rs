@@ -1,89 +1,151 @@
-use crate::event::{AppEvent, Event, EventHandler};
+use std::sync::Arc;
+
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use futures::StreamExt;
 use ratatui::DefaultTerminal;
 
-/// Application.
-#[derive(Debug)]
-pub struct App {
-    /// Is the application running?
-    pub running: bool,
-    /// Counter.
-    pub counter: u8,
-    /// Event handler.
-    pub events: EventHandler,
-}
+use crate::event::{AppEvent, Event, EventHandler};
+use crate::providers::{Input, LlmProvider, Message, OutputEvent, Role};
 
-impl Default for App {
-    fn default() -> Self {
-        Self {
-            running: true,
-            counter: 0,
-            events: EventHandler::new(),
-        }
-    }
+pub struct App {
+    pub running: bool,
+    pub messages: Vec<(Role, String)>,
+    pub input: String,
+    pub scroll_up: u16,
+    pub streaming: bool,
+    pub error: Option<String>,
+    pub events: EventHandler,
+    provider: Arc<dyn LlmProvider>,
 }
 
 impl App {
-    /// Constructs a new instance of [`App`].
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(provider: Arc<dyn LlmProvider>) -> Self {
+        Self {
+            running: true,
+            messages: Vec::new(),
+            input: String::new(),
+            scroll_up: 0,
+            streaming: false,
+            error: None,
+            events: EventHandler::new(),
+            provider,
+        }
     }
 
-    /// Run the application's main loop.
     pub async fn run(mut self, mut terminal: DefaultTerminal) -> color_eyre::Result<()> {
         while self.running {
             terminal.draw(|frame| frame.render_widget(&self, frame.area()))?;
             match self.events.next().await? {
-                Event::Tick => self.tick(),
-                Event::Crossterm(event) => match event {
-                    crossterm::event::Event::Key(key_event)
-                        if key_event.kind == crossterm::event::KeyEventKind::Press =>
+                Event::Tick => {}
+                Event::Crossterm(event) => {
+                    if let crossterm::event::Event::Key(key_event) = event
+                        && key_event.kind == crossterm::event::KeyEventKind::Press
                     {
-                        self.handle_key_events(key_event)?
+                        self.handle_key_event(key_event);
                     }
-                    _ => {}
-                },
-                Event::App(app_event) => match app_event {
-                    AppEvent::Increment => self.increment_counter(),
-                    AppEvent::Decrement => self.decrement_counter(),
-                    AppEvent::Quit => self.quit(),
-                },
+                }
+                Event::App(app_event) => self.handle_app_event(app_event),
             }
         }
         Ok(())
     }
 
-    /// Handles the key events and updates the state of [`App`].
-    pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
-        match key_event.code {
-            KeyCode::Esc | KeyCode::Char('q') => self.events.send(AppEvent::Quit),
-            KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
-                self.events.send(AppEvent::Quit)
+    fn handle_key_event(&mut self, key: KeyEvent) {
+        if key.modifiers == KeyModifiers::CONTROL
+            && matches!(key.code, KeyCode::Char('c') | KeyCode::Char('C'))
+        {
+            self.events.send(AppEvent::Quit);
+            return;
+        }
+        match key.code {
+            KeyCode::Esc if !self.streaming => self.events.send(AppEvent::Quit),
+            KeyCode::Enter if !self.streaming => {
+                let text = self.input.trim().to_string();
+                if !text.is_empty() {
+                    self.input.clear();
+                    self.events.send(AppEvent::Submit(text));
+                }
             }
-            KeyCode::Right => self.events.send(AppEvent::Increment),
-            KeyCode::Left => self.events.send(AppEvent::Decrement),
-            // Other handlers you could add here.
+            KeyCode::Backspace => {
+                self.input.pop();
+            }
+            KeyCode::Char(c) if !self.streaming => {
+                self.input.push(c);
+            }
+            KeyCode::PageUp => {
+                self.scroll_up = self.scroll_up.saturating_add(5);
+            }
+            KeyCode::PageDown => {
+                self.scroll_up = self.scroll_up.saturating_sub(5);
+            }
             _ => {}
         }
-        Ok(())
     }
 
-    /// Handles the tick event of the terminal.
-    ///
-    /// The tick event is where you can update the state of your application with any logic that
-    /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
-    pub fn tick(&self) {}
-
-    /// Set running to false to quit the application.
-    pub fn quit(&mut self) {
-        self.running = false;
+    fn handle_app_event(&mut self, event: AppEvent) {
+        match event {
+            AppEvent::Submit(text) => self.submit(text),
+            AppEvent::Chunk(text) => {
+                if let Some((_, content)) = self.messages.last_mut() {
+                    content.push_str(&text);
+                }
+            }
+            AppEvent::StreamDone => {
+                self.streaming = false;
+            }
+            AppEvent::StreamError(e) => {
+                self.streaming = false;
+                if let Some((Role::Assistant, content)) = self.messages.last()
+                    && content.is_empty()
+                {
+                    self.messages.pop();
+                }
+                self.error = Some(e);
+            }
+            AppEvent::Quit => self.running = false,
+        }
     }
 
-    pub fn increment_counter(&mut self) {
-        self.counter = self.counter.saturating_add(1);
-    }
+    fn submit(&mut self, text: String) {
+        self.error = None;
+        self.messages.push((Role::User, text));
 
-    pub fn decrement_counter(&mut self) {
-        self.counter = self.counter.saturating_sub(1);
+        let history: Vec<Message> = self
+            .messages
+            .iter()
+            .map(|(role, content)| match role {
+                Role::User => Message::user(content.clone()),
+                Role::Assistant => Message::assistant(content.clone()),
+                Role::System => Message::system(content.clone()),
+            })
+            .collect();
+
+        self.streaming = true;
+        self.messages.push((Role::Assistant, String::new()));
+
+        let provider = Arc::clone(&self.provider);
+        let sender = self.events.sender();
+
+        tokio::spawn(async move {
+            let result: anyhow::Result<()> = async {
+                let mut stream = provider.stream_complete(Input::new(history)).await?;
+                while let Some(event) = stream.next().await {
+                    match event? {
+                        OutputEvent::Text(t) => {
+                            let _ = sender.send(Event::App(AppEvent::Chunk(t)));
+                        }
+                        OutputEvent::Stop(_) | OutputEvent::ToolUse { .. } => break,
+                    }
+                }
+                Ok(())
+            }
+            .await;
+
+            let reply = match result {
+                Ok(()) => Event::App(AppEvent::StreamDone),
+                Err(e) => Event::App(AppEvent::StreamError(e.to_string())),
+            };
+            let _ = sender.send(reply);
+        });
     }
 }
