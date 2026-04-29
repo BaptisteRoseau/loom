@@ -175,6 +175,95 @@ fn merge_ollama(
     }
 }
 
+pub(crate) fn apply_field(
+    cfg: &mut FileConfig,
+    field: &crate::config::settings_field::SettingsField,
+    value: &str,
+) {
+    use crate::config::settings_field::SettingsField;
+    let opt_str = || {
+        if value.is_empty() {
+            None
+        } else {
+            Some(value.to_string())
+        }
+    };
+    match field {
+        SettingsField::AnthropicModel => {
+            cfg.anthropic.get_or_insert_default().model = opt_str();
+        }
+        SettingsField::AnthropicApiUrl => {
+            cfg.anthropic.get_or_insert_default().api_url = opt_str();
+        }
+        SettingsField::AnthropicMaxTokens => {
+            cfg.anthropic.get_or_insert_default().max_tokens = value.parse().ok();
+        }
+        SettingsField::AnthropicContextLength => {
+            cfg.anthropic.get_or_insert_default().context_length = value.parse().ok();
+        }
+        SettingsField::AnthropicTemperature => {
+            cfg.anthropic.get_or_insert_default().temperature = value.parse().ok();
+        }
+        SettingsField::OpenAiModel => {
+            cfg.openai.get_or_insert_default().model = opt_str();
+        }
+        SettingsField::OpenAiApiUrl => {
+            cfg.openai.get_or_insert_default().api_url = opt_str();
+        }
+        SettingsField::OpenAiMaxOutputTokens => {
+            cfg.openai.get_or_insert_default().max_output_tokens = value.parse().ok();
+        }
+        SettingsField::OpenAiContextLength => {
+            cfg.openai.get_or_insert_default().context_length = value.parse().ok();
+        }
+        SettingsField::OpenAiTemperature => {
+            cfg.openai.get_or_insert_default().temperature = value.parse().ok();
+        }
+        SettingsField::GoogleModel => {
+            cfg.google.get_or_insert_default().model = opt_str();
+        }
+        SettingsField::GoogleApiUrl => {
+            cfg.google.get_or_insert_default().api_url = opt_str();
+        }
+        SettingsField::GoogleContextLength => {
+            cfg.google.get_or_insert_default().context_length = value.parse().ok();
+        }
+        SettingsField::OllamaModel => {
+            cfg.ollama.get_or_insert_default().model = opt_str();
+        }
+        SettingsField::OllamaApiUrl => {
+            cfg.ollama.get_or_insert_default().api_url = opt_str();
+        }
+        SettingsField::OllamaContextLength => {
+            cfg.ollama.get_or_insert_default().context_length = value.parse().ok();
+        }
+        SettingsField::OllamaKeepAlive => {
+            cfg.ollama.get_or_insert_default().keep_alive = opt_str();
+        }
+    }
+}
+
+pub fn save_field(
+    location: &LoomDirectory,
+    field: &crate::config::settings_field::SettingsField,
+    value: &str,
+) -> Result<(), crate::config::error::ConfigError> {
+    let mut cfg = load_one_from_ref(location).unwrap_or_default();
+    apply_field(&mut cfg, field, value);
+    let dir = location.path()?;
+    std::fs::create_dir_all(&dir)?;
+    let path = location.config_path()?;
+    let json = serde_json::to_string_pretty(&cfg)?;
+    std::fs::write(path, json)?;
+    Ok(())
+}
+
+fn load_one_from_ref(location: &LoomDirectory) -> Option<FileConfig> {
+    let path = location.config_path().ok()?;
+    let content = std::fs::read_to_string(path).ok()?;
+    serde_json::from_str(&content).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -268,5 +357,51 @@ mod tests {
     fn load_one_invalid_json_returns_none() {
         let bad: Option<FileConfig> = serde_json::from_str("not valid json {{").ok();
         assert!(bad.is_none());
+    }
+
+    #[test]
+    fn apply_field_sets_anthropic_model() {
+        use crate::config::settings_field::SettingsField;
+        let mut cfg = FileConfig::default();
+        apply_field(&mut cfg, &SettingsField::AnthropicModel, "claude-opus-4-7");
+        assert_eq!(
+            cfg.anthropic.unwrap().model,
+            Some("claude-opus-4-7".to_string())
+        );
+    }
+
+    #[test]
+    fn apply_field_anthropic_max_tokens_numeric() {
+        use crate::config::settings_field::SettingsField;
+        let mut cfg = FileConfig::default();
+        apply_field(&mut cfg, &SettingsField::AnthropicMaxTokens, "4096");
+        assert_eq!(cfg.anthropic.unwrap().max_tokens, Some(4096u32));
+    }
+
+    #[test]
+    fn apply_field_optional_temperature_blank_means_none() {
+        use crate::config::settings_field::SettingsField;
+        let mut cfg = FileConfig::default();
+        apply_field(&mut cfg, &SettingsField::AnthropicTemperature, "");
+        assert!(cfg.anthropic.unwrap().temperature.is_none());
+    }
+
+    #[test]
+    fn apply_field_sets_ollama_keep_alive() {
+        use crate::config::settings_field::SettingsField;
+        let mut cfg = FileConfig::default();
+        apply_field(&mut cfg, &SettingsField::OllamaKeepAlive, "10m");
+        assert_eq!(
+            cfg.ollama.unwrap().keep_alive,
+            Some("10m".to_string())
+        );
+    }
+
+    #[test]
+    fn apply_field_blank_keep_alive_means_none() {
+        use crate::config::settings_field::SettingsField;
+        let mut cfg = FileConfig::default();
+        apply_field(&mut cfg, &SettingsField::OllamaKeepAlive, "");
+        assert!(cfg.ollama.unwrap().keep_alive.is_none());
     }
 }
