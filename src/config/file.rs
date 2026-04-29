@@ -1,7 +1,7 @@
-use std::path::PathBuf;
-use serde::Deserialize;
 use crate::config::error::ConfigError;
 use crate::config::providers::ProviderKind;
+use serde::Deserialize;
+use std::path::PathBuf;
 
 pub enum LoomDirectory {
     User,
@@ -189,8 +189,14 @@ mod tests {
 
     #[test]
     fn workspace_debug_overrides_user_debug() {
-        let user = FileConfig { debug: Some(false), ..Default::default() };
-        let workspace = FileConfig { debug: Some(true), ..Default::default() };
+        let user = FileConfig {
+            debug: Some(false),
+            ..Default::default()
+        };
+        let workspace = FileConfig {
+            debug: Some(true),
+            ..Default::default()
+        };
         let result = merge(user, workspace);
         assert_eq!(result.debug, Some(true));
     }
