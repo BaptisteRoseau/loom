@@ -11,9 +11,9 @@ use ratatui::{
 };
 
 use crate::action::Action;
-use crate::config::{Config, LoomDirectory};
 use crate::config::providers::ProviderKind;
 use crate::config::settings_field::SettingsField;
+use crate::config::{Config, LoomDirectory};
 use crate::event::Event;
 use crate::ui::component::{Component, EventResult};
 
@@ -350,33 +350,27 @@ impl Component for SettingsModal {
         }
 
         // Model dropdown
-        if self.focus == Focus::EditField {
-            if let Some(field) = self.current_field() {
-                if field.is_model_field() {
-                    if let Some(models) = self.model_lists.get(self.current_provider()) {
-                        if !models.is_empty() {
-                            let dropdown_y = right_inner.y + fields.len() as u16 + 1;
-                            if dropdown_y < right_inner.bottom() {
-                                let dropdown_area = Rect::new(
-                                    right_inner.x,
-                                    dropdown_y,
-                                    right_inner.width,
-                                    right_inner.bottom() - dropdown_y,
-                                );
-                                let items: Vec<ListItem> = models
-                                    .iter()
-                                    .map(|m| ListItem::new(m.as_str()))
-                                    .collect();
-                                let list = List::new(items).highlight_style(
-                                    Style::default().add_modifier(Modifier::REVERSED),
-                                );
-                                let mut state = ListState::default();
-                                state.select(Some(self.model_dropdown_cursor));
-                                StatefulWidget::render(list, dropdown_area, buf, &mut state);
-                            }
-                        }
-                    }
-                }
+        if self.focus == Focus::EditField
+            && let Some(field) = self.current_field()
+            && field.is_model_field()
+            && let Some(models) = self.model_lists.get(self.current_provider())
+            && !models.is_empty()
+        {
+            let dropdown_y = right_inner.y + fields.len() as u16 + 1;
+            if dropdown_y < right_inner.bottom() {
+                let dropdown_area = Rect::new(
+                    right_inner.x,
+                    dropdown_y,
+                    right_inner.width,
+                    right_inner.bottom() - dropdown_y,
+                );
+                let items: Vec<ListItem> =
+                    models.iter().map(|m| ListItem::new(m.as_str())).collect();
+                let list = List::new(items)
+                    .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+                let mut state = ListState::default();
+                state.select(Some(self.model_dropdown_cursor));
+                StatefulWidget::render(list, dropdown_area, buf, &mut state);
             }
         }
 

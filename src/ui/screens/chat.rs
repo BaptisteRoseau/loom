@@ -74,6 +74,11 @@ impl ChatScreen {
         {
             return EventResult::Consumed(Some(Action::Quit));
         }
+        if key.modifiers == KeyModifiers::CONTROL
+            && matches!(key.code, KeyCode::Char('p') | KeyCode::Char('P'))
+        {
+            return EventResult::Consumed(Some(Action::OpenSettings));
+        }
         match key.code {
             KeyCode::Esc if !self.streaming => EventResult::Consumed(Some(Action::Quit)),
             KeyCode::Enter if !self.streaming => {
@@ -192,5 +197,21 @@ mod tests {
         s.streaming = true;
         s.handle_event(&Event::App(Action::StreamError("oops".to_string())));
         assert_eq!(s.messages.len(), 2);
+    }
+
+    #[test]
+    fn ctrl_p_opens_settings() {
+        use crossterm::event::KeyEventState;
+        let mut s = screen();
+        let result = s.handle_event(&Event::Crossterm(crossterm::event::Event::Key(KeyEvent {
+            code: KeyCode::Char('p'),
+            modifiers: KeyModifiers::CONTROL,
+            kind: crossterm::event::KeyEventKind::Press,
+            state: KeyEventState::NONE,
+        })));
+        assert!(matches!(
+            result,
+            EventResult::Consumed(Some(Action::OpenSettings))
+        ));
     }
 }

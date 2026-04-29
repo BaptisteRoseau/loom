@@ -54,10 +54,9 @@ impl SettingsField {
 
     pub fn label(&self) -> &str {
         match self {
-            Self::AnthropicModel
-            | Self::OpenAiModel
-            | Self::GoogleModel
-            | Self::OllamaModel => "model",
+            Self::AnthropicModel | Self::OpenAiModel | Self::GoogleModel | Self::OllamaModel => {
+                "model"
+            }
             Self::AnthropicApiUrl
             | Self::OpenAiApiUrl
             | Self::GoogleApiUrl
@@ -80,6 +79,7 @@ impl SettingsField {
         )
     }
 
+    #[allow(dead_code)]
     pub fn provider(&self) -> ProviderKind {
         match self {
             Self::AnthropicModel
