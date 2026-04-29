@@ -44,7 +44,15 @@ impl App {
         match action {
             Action::Submit(history) => self.spawn_llm_task(history),
             Action::Quit => self.running = false,
-            Action::Chunk(_) | Action::StreamDone | Action::StreamError(_) => {}
+            Action::Chunk(_)
+            | Action::StreamDone
+            | Action::StreamError(_)
+            | Action::OpenSettings
+            | Action::PopScreen
+            | Action::OpenMenu { .. }
+            | Action::MenuResult { .. }
+            | Action::ModelsLoaded(_, _)
+            | Action::SaveConfig { .. } => {}
         }
     }
 
