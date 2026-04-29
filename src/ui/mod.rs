@@ -1,2 +1,2 @@
-pub mod component;
 mod app;
+pub mod component;

@@ -1,7 +1,9 @@
 use ratatui::{buffer::Buffer, layout::Rect};
+
 use crate::action::Action;
 use crate::event::Event;
 
+#[derive(Debug)]
 pub enum EventResult {
     Consumed(Option<Action>),
     Ignored,
