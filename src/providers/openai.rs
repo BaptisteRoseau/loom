@@ -9,8 +9,6 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const API_URL: &str = "https://api.openai.com/v1";
-
 // ── Provider config ───────────────────────────────────────────────────────────
 
 pub struct OpenAi {
@@ -24,22 +22,6 @@ pub struct OpenAi {
 }
 
 impl OpenAi {
-    pub fn new(
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-        context_length: usize,
-    ) -> Self {
-        Self {
-            api_url: API_URL.to_string(),
-            api_key: api_key.into(),
-            model: model.into(),
-            max_output_tokens: None,
-            context_length,
-            temperature: 1.0,
-            client: Client::new(),
-        }
-    }
-
     fn make_request(&self, input: Input, stream: bool) -> Request {
         let mut req = Request::from(input);
         req.model = self.model.clone();
@@ -49,6 +31,21 @@ impl OpenAi {
             req.max_tokens = self.max_output_tokens;
         }
         req
+    }
+}
+
+impl From<crate::config::providers::OpenAiConfig> for OpenAi {
+    fn from(config: crate::config::providers::OpenAiConfig) -> Self {
+        let api_key = std::env::var("OPENAI_API_KEY").unwrap_or_default();
+        Self {
+            api_url: config.api_url,
+            api_key,
+            model: config.model,
+            max_output_tokens: config.max_output_tokens,
+            context_length: config.context_length,
+            temperature: config.temperature,
+            client: Client::new(),
+        }
     }
 }
 
@@ -464,20 +461,6 @@ impl LlmProvider for OpenAi {
     }
 }
 
-impl From<crate::config::providers::OpenAiConfig> for OpenAi {
-    fn from(config: crate::config::providers::OpenAiConfig) -> Self {
-        let api_key = std::env::var("OPENAI_API_KEY").unwrap_or_default();
-        Self {
-            api_url: config.api_url,
-            api_key,
-            model: config.model,
-            max_output_tokens: config.max_output_tokens,
-            context_length: config.context_length,
-            temperature: config.temperature,
-            client: Client::new(),
-        }
-    }
-}
 
 #[cfg(test)]
 mod config_tests {

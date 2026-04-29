@@ -95,37 +95,37 @@ mod tests {
     #[test]
     fn anthropic_defaults() {
         let cfg = AnthropicConfig::default();
-        assert_eq!(cfg.api_url, "https://api.anthropic.com");
-        assert_eq!(cfg.model, "claude-sonnet-4-6");
-        assert_eq!(cfg.max_tokens, 8192);
-        assert_eq!(cfg.context_length, 200_000);
+        assert_eq!(cfg.api_url, DEFAULT_ANTHROPIC_API_URL);
+        assert_eq!(cfg.model, DEFAULT_ANTHROPIC_MODEL);
+        assert_eq!(cfg.max_tokens, DEFAULT_ANTHROPIC_MAX_TOKENS);
+        assert_eq!(cfg.context_length, DEFAULT_ANTHROPIC_CONTEXT_LENGTH);
         assert!(cfg.temperature.is_none());
     }
 
     #[test]
     fn openai_defaults() {
         let cfg = OpenAiConfig::default();
-        assert_eq!(cfg.api_url, "https://api.openai.com/v1");
-        assert_eq!(cfg.model, "gpt-4o");
+        assert_eq!(cfg.api_url, DEFAULT_OPENAI_API_URL);
+        assert_eq!(cfg.model, DEFAULT_OPENAI_MODEL);
         assert!(cfg.max_output_tokens.is_none());
-        assert_eq!(cfg.context_length, 128_000);
-        assert_eq!(cfg.temperature, 1.0);
+        assert_eq!(cfg.context_length, DEFAULT_OPENAI_CONTEXT_LENGTH);
+        assert_eq!(cfg.temperature, DEFAULT_OPENAI_TEMPERATURE);
     }
 
     #[test]
     fn google_defaults() {
         let cfg = GoogleConfig::default();
-        assert_eq!(cfg.api_url, "https://generativelanguage.googleapis.com");
-        assert_eq!(cfg.model, "gemini-2.0-flash");
-        assert_eq!(cfg.context_length, 1_048_576);
+        assert_eq!(cfg.api_url, DEFAULT_GOOGLE_API_URL);
+        assert_eq!(cfg.model, DEFAULT_GOOGLE_MODEL);
+        assert_eq!(cfg.context_length, DEFAULT_GOOGLE_CONTEXT_LENGTH);
     }
 
     #[test]
     fn ollama_defaults() {
         let cfg = OllamaConfig::default();
-        assert_eq!(cfg.api_url, "http://localhost:11434");
-        assert_eq!(cfg.model, "llama3.2");
-        assert_eq!(cfg.context_length, 8192);
+        assert_eq!(cfg.api_url, DEFAULT_OLLAMA_API_URL);
+        assert_eq!(cfg.model, DEFAULT_OLLAMA_MODEL);
+        assert_eq!(cfg.context_length, DEFAULT_OLLAMA_CONTEXT_LENGTH);
         assert!(cfg.keep_alive.is_none());
     }
 

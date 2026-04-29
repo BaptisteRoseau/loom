@@ -10,8 +10,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
 
-pub const API_URL: &str = "https://api.anthropic.com";
-
 // ── Provider config ───────────────────────────────────────────────────────────
 
 pub struct Anthropic {
@@ -25,23 +23,6 @@ pub struct Anthropic {
 }
 
 impl Anthropic {
-    pub fn new(
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-        max_tokens: u32,
-        context_length: usize,
-    ) -> Self {
-        Self {
-            api_url: API_URL.to_string(),
-            api_key: api_key.into(),
-            model: model.into(),
-            max_tokens,
-            context_length,
-            temperature: None,
-            client: Client::new(),
-        }
-    }
-
     fn make_request(&self, input: Input, stream: bool) -> Request {
         let mut req = Request::from(input);
         req.model = self.model.clone();
@@ -51,6 +32,21 @@ impl Anthropic {
             req.stream = Some(true);
         }
         req
+    }
+}
+
+impl From<crate::config::providers::AnthropicConfig> for Anthropic {
+    fn from(config: crate::config::providers::AnthropicConfig) -> Self {
+        let api_key = std::env::var("ANTHROPIC_API_KEY").unwrap_or_default();
+        Self {
+            api_url: config.api_url,
+            api_key,
+            model: config.model,
+            max_tokens: config.max_tokens,
+            context_length: config.context_length,
+            temperature: config.temperature,
+            client: Client::new(),
+        }
     }
 }
 
@@ -478,21 +474,6 @@ impl LlmProvider for Anthropic {
         );
 
         Ok(stream.boxed())
-    }
-}
-
-impl From<crate::config::providers::AnthropicConfig> for Anthropic {
-    fn from(config: crate::config::providers::AnthropicConfig) -> Self {
-        let api_key = std::env::var("ANTHROPIC_API_KEY").unwrap_or_default();
-        Self {
-            api_url: config.api_url,
-            api_key,
-            model: config.model,
-            max_tokens: config.max_tokens,
-            context_length: config.context_length,
-            temperature: config.temperature,
-            client: Client::new(),
-        }
     }
 }
 

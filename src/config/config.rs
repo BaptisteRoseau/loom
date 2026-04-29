@@ -87,6 +87,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::defaults::*;
     use crate::config::file::FileAnthropicConfig;
     use crate::config::providers::ProviderKind;
 
@@ -100,20 +101,17 @@ mod tests {
         assert!(!config.debug);
         assert!(config.default_provider.is_none());
         assert!(config.default_model.is_none());
-        assert_eq!(config.anthropic.api_url, "https://api.anthropic.com");
-        assert_eq!(config.anthropic.model, "claude-sonnet-4-6");
-        assert_eq!(config.anthropic.max_tokens, 8192);
-        assert_eq!(config.anthropic.context_length, 200_000);
+        assert_eq!(config.anthropic.api_url, DEFAULT_ANTHROPIC_API_URL);
+        assert_eq!(config.anthropic.model, DEFAULT_ANTHROPIC_MODEL);
+        assert_eq!(config.anthropic.max_tokens, DEFAULT_ANTHROPIC_MAX_TOKENS);
+        assert_eq!(config.anthropic.context_length, DEFAULT_ANTHROPIC_CONTEXT_LENGTH);
         assert!(config.anthropic.temperature.is_none());
-        assert_eq!(config.openai.api_url, "https://api.openai.com/v1");
-        assert_eq!(config.openai.temperature, 1.0);
-        assert_eq!(
-            config.google.api_url,
-            "https://generativelanguage.googleapis.com"
-        );
-        assert_eq!(config.google.model, "gemini-2.0-flash");
-        assert_eq!(config.ollama.api_url, "http://localhost:11434");
-        assert_eq!(config.ollama.model, "llama3.2");
+        assert_eq!(config.openai.api_url, DEFAULT_OPENAI_API_URL);
+        assert_eq!(config.openai.temperature, DEFAULT_OPENAI_TEMPERATURE);
+        assert_eq!(config.google.api_url, DEFAULT_GOOGLE_API_URL);
+        assert_eq!(config.google.model, DEFAULT_GOOGLE_MODEL);
+        assert_eq!(config.ollama.api_url, DEFAULT_OLLAMA_API_URL);
+        assert_eq!(config.ollama.model, DEFAULT_OLLAMA_MODEL);
     }
 
     #[test]
@@ -153,7 +151,7 @@ mod tests {
         };
         let config = Config::build(no_debug_cli(), file_cfg);
         assert_eq!(config.anthropic.model, "claude-opus-4-7");
-        assert_eq!(config.anthropic.max_tokens, 8192); // default preserved
+        assert_eq!(config.anthropic.max_tokens, DEFAULT_ANTHROPIC_MAX_TOKENS); // default preserved
     }
 
     #[test]

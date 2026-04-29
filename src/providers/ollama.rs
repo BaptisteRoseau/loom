@@ -9,8 +9,6 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const API_URL: &str = "http://localhost:11434";
-
 // ── Provider config ───────────────────────────────────────────────────────────
 
 pub struct Ollama {
@@ -23,16 +21,6 @@ pub struct Ollama {
 }
 
 impl Ollama {
-    pub fn new(model: impl Into<String>, context_length: usize) -> Self {
-        Self {
-            api_url: API_URL.to_string(),
-            model: model.into(),
-            context_length,
-            keep_alive: None,
-            client: Client::new(),
-        }
-    }
-
     fn make_request(&self, input: Input, stream: bool) -> ChatRequest {
         let mut req = ChatRequest::from(input);
         req.model = self.model.clone();
@@ -42,6 +30,18 @@ impl Ollama {
         }
         req.options.get_or_insert_with(ChatOptions::default).num_ctx = Some(self.context_length);
         req
+    }
+}
+
+impl From<crate::config::providers::OllamaConfig> for Ollama {
+    fn from(config: crate::config::providers::OllamaConfig) -> Self {
+        Self {
+            api_url: config.api_url,
+            model: config.model,
+            context_length: config.context_length,
+            keep_alive: config.keep_alive,
+            client: Client::new(),
+        }
     }
 }
 
@@ -377,18 +377,6 @@ impl LlmProvider for Ollama {
         });
 
         Ok(stream.boxed())
-    }
-}
-
-impl From<crate::config::providers::OllamaConfig> for Ollama {
-    fn from(config: crate::config::providers::OllamaConfig) -> Self {
-        Self {
-            api_url: config.api_url,
-            model: config.model,
-            context_length: config.context_length,
-            keep_alive: config.keep_alive,
-            client: Client::new(),
-        }
     }
 }
 

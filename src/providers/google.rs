@@ -8,8 +8,6 @@ use futures::{StreamExt as _, stream::BoxStream};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 
-pub const API_URL: &str = "https://generativelanguage.googleapis.com";
-
 // ── Provider config ───────────────────────────────────────────────────────────
 
 pub struct Google {
@@ -20,17 +18,14 @@ pub struct Google {
     client: Client,
 }
 
-impl Google {
-    pub fn new(
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-        context_length: usize,
-    ) -> Self {
+impl From<crate::config::providers::GoogleConfig> for Google {
+    fn from(config: crate::config::providers::GoogleConfig) -> Self {
+        let api_key = std::env::var("GOOGLE_API_KEY").unwrap_or_default();
         Self {
-            api_url: API_URL.to_string(),
-            api_key: api_key.into(),
-            model: model.into(),
-            context_length,
+            api_url: config.api_url,
+            api_key,
+            model: config.model,
+            context_length: config.context_length,
             client: Client::new(),
         }
     }
@@ -363,19 +358,6 @@ impl LlmProvider for Google {
         });
 
         Ok(stream.boxed())
-    }
-}
-
-impl From<crate::config::providers::GoogleConfig> for Google {
-    fn from(config: crate::config::providers::GoogleConfig) -> Self {
-        let api_key = std::env::var("GOOGLE_API_KEY").unwrap_or_default();
-        Self {
-            api_url: config.api_url,
-            api_key,
-            model: config.model,
-            context_length: config.context_length,
-            client: Client::new(),
-        }
     }
 }
 

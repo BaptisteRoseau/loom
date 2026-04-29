@@ -1,9 +1,10 @@
-pub(crate) mod cli;
+mod cli;
 #[allow(clippy::module_inception)]
 mod config;
-pub(crate) mod defaults;
+mod defaults;
 mod error;
-pub(crate) mod file;
+mod file;
+
 pub mod providers;
 
 pub use config::Config;
