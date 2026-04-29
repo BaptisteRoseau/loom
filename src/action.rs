@@ -11,7 +11,7 @@ pub enum Action {
     PopScreen,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Route {
     Settings,
     NewSession,
