@@ -104,7 +104,10 @@ mod tests {
         assert_eq!(config.anthropic.api_url, DEFAULT_ANTHROPIC_API_URL);
         assert_eq!(config.anthropic.model, DEFAULT_ANTHROPIC_MODEL);
         assert_eq!(config.anthropic.max_tokens, DEFAULT_ANTHROPIC_MAX_TOKENS);
-        assert_eq!(config.anthropic.context_length, DEFAULT_ANTHROPIC_CONTEXT_LENGTH);
+        assert_eq!(
+            config.anthropic.context_length,
+            DEFAULT_ANTHROPIC_CONTEXT_LENGTH
+        );
         assert!(config.anthropic.temperature.is_none());
         assert_eq!(config.openai.api_url, DEFAULT_OPENAI_API_URL);
         assert_eq!(config.openai.temperature, DEFAULT_OPENAI_TEMPERATURE);

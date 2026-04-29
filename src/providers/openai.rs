@@ -461,7 +461,6 @@ impl LlmProvider for OpenAi {
     }
 }
 
-
 #[cfg(test)]
 mod config_tests {
     use super::*;
