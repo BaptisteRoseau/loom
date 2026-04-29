@@ -4,9 +4,14 @@ use crate::action::Action;
 use crate::event::Event;
 use crate::ui::component::{Component, EventResult};
 
-#[derive(Default)]
 pub struct Compositor {
     layers: Vec<Box<dyn Component>>,
+}
+
+impl Default for Compositor {
+    fn default() -> Self {
+        Self { layers: Vec::new() }
+    }
 }
 
 impl Compositor {
@@ -39,6 +44,7 @@ impl Compositor {
             for layer in &mut self.layers {
                 layer.render(area, buf);
             }
+            // TODO: forward cursor_position from the topmost layer to frame.set_cursor_position
         })?;
         Ok(())
     }
@@ -110,8 +116,18 @@ mod tests {
     #[test]
     fn pop_removes_top_layer() {
         let mut c = Compositor::new();
+        c.push(Box::new(AlwaysIgnore));
         c.push(Box::new(EmitQuit));
+        assert!(matches!(c.handle_event(&tick()), Some(Action::Quit)));
         c.pop();
+        assert!(c.handle_event(&tick()).is_none());
+    }
+
+    #[test]
+    fn all_layers_ignored_returns_none() {
+        let mut c = Compositor::new();
+        c.push(Box::new(AlwaysIgnore));
+        c.push(Box::new(AlwaysIgnore));
         assert!(c.handle_event(&tick()).is_none());
     }
 }
