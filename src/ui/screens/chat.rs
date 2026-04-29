@@ -89,7 +89,7 @@ impl ChatScreen {
                 self.streaming = true;
                 EventResult::Consumed(Some(Action::Submit(history)))
             }
-            KeyCode::Backspace => {
+            KeyCode::Backspace if !self.streaming => {
                 self.input.pop();
                 EventResult::Consumed(None)
             }
