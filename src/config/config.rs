@@ -5,6 +5,7 @@ use crate::config::providers::{
 };
 use clap::Parser as _;
 
+#[allow(dead_code)]
 pub struct Config {
     pub debug: bool,
     pub default_provider: Option<ProviderKind>,
