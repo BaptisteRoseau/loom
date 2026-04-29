@@ -6,5 +6,7 @@ mod error;
 mod file;
 
 pub mod providers;
+pub mod settings_field;
 
 pub use config::Config;
+pub use file::LoomDirectory;
