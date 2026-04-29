@@ -4,7 +4,8 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use futures::StreamExt;
 use ratatui::DefaultTerminal;
 
-use crate::event::{AppEvent, Event, EventHandler};
+use crate::action::Action;
+use crate::event::{Event, EventHandler};
 use crate::providers::{Input, LlmProvider, Message, OutputEvent, Role};
 
 pub struct App {
@@ -54,16 +55,16 @@ impl App {
         if key.modifiers == KeyModifiers::CONTROL
             && matches!(key.code, KeyCode::Char('c') | KeyCode::Char('C'))
         {
-            self.events.send(AppEvent::Quit);
+            self.events.send(Action::Quit);
             return;
         }
         match key.code {
-            KeyCode::Esc if !self.streaming => self.events.send(AppEvent::Quit),
+            KeyCode::Esc if !self.streaming => self.events.send(Action::Quit),
             KeyCode::Enter if !self.streaming => {
                 let text = self.input.trim().to_string();
                 if !text.is_empty() {
                     self.input.clear();
-                    self.events.send(AppEvent::Submit(text));
+                    self.submit(text);
                 }
             }
             KeyCode::Backspace => {
@@ -82,18 +83,19 @@ impl App {
         }
     }
 
-    fn handle_app_event(&mut self, event: AppEvent) {
+    fn handle_app_event(&mut self, event: Action) {
         match event {
-            AppEvent::Submit(text) => self.submit(text),
-            AppEvent::Chunk(text) => {
+            Action::Submit(_messages) => {}
+            Action::Navigate(_) | Action::PopScreen => {}
+            Action::Chunk(text) => {
                 if let Some((_, content)) = self.messages.last_mut() {
                     content.push_str(&text);
                 }
             }
-            AppEvent::StreamDone => {
+            Action::StreamDone => {
                 self.streaming = false;
             }
-            AppEvent::StreamError(e) => {
+            Action::StreamError(e) => {
                 self.streaming = false;
                 if let Some((Role::Assistant, content)) = self.messages.last()
                     && content.is_empty()
@@ -102,7 +104,7 @@ impl App {
                 }
                 self.error = Some(e);
             }
-            AppEvent::Quit => self.running = false,
+            Action::Quit => self.running = false,
         }
     }
 
@@ -132,7 +134,7 @@ impl App {
                 while let Some(event) = stream.next().await {
                     match event? {
                         OutputEvent::Text(t) => {
-                            let _ = sender.send(Event::App(AppEvent::Chunk(t)));
+                            let _ = sender.send(Event::App(Action::Chunk(t)));
                         }
                         OutputEvent::Stop(_) | OutputEvent::ToolUse { .. } => break,
                     }
@@ -142,8 +144,8 @@ impl App {
             .await;
 
             let reply = match result {
-                Ok(()) => Event::App(AppEvent::StreamDone),
-                Err(e) => Event::App(AppEvent::StreamError(e.to_string())),
+                Ok(()) => Event::App(Action::StreamDone),
+                Err(e) => Event::App(Action::StreamError(e.to_string())),
             };
             let _ = sender.send(reply);
         });
