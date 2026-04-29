@@ -1,8 +1,9 @@
 use crate::config::error::ConfigError;
 use crate::config::providers::ProviderKind;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+#[derive(Debug, Clone)]
 pub enum LoomDirectory {
     User,
     Workspace,
@@ -35,7 +36,7 @@ fn workspace_root() -> PathBuf {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileConfig {
     pub(crate) debug: Option<bool>,
     pub(crate) default_provider: Option<ProviderKind>,
@@ -46,7 +47,7 @@ pub(crate) struct FileConfig {
     pub(crate) ollama: Option<FileOllamaConfig>,
 }
 
-#[derive(Debug, Clone, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileAnthropicConfig {
     pub(crate) api_url: Option<String>,
     pub(crate) model: Option<String>,
@@ -55,7 +56,7 @@ pub(crate) struct FileAnthropicConfig {
     pub(crate) temperature: Option<f32>,
 }
 
-#[derive(Debug, Clone, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileOpenAiConfig {
     pub(crate) api_url: Option<String>,
     pub(crate) model: Option<String>,
@@ -64,14 +65,14 @@ pub(crate) struct FileOpenAiConfig {
     pub(crate) temperature: Option<f32>,
 }
 
-#[derive(Debug, Clone, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileGoogleConfig {
     pub(crate) api_url: Option<String>,
     pub(crate) model: Option<String>,
     pub(crate) context_length: Option<usize>,
 }
 
-#[derive(Debug, Clone, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileOllamaConfig {
     pub(crate) api_url: Option<String>,
     pub(crate) model: Option<String>,
