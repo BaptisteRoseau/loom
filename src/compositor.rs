@@ -18,6 +18,10 @@ impl Compositor {
         self.layers.push(component);
     }
 
+    pub fn pop(&mut self) {
+        self.layers.pop();
+    }
+
     pub fn handle_event(&mut self, event: &Event) -> Option<Action> {
         for layer in self.layers.iter_mut().rev() {
             match layer.handle_event(event) {
@@ -110,7 +114,7 @@ mod tests {
         c.push(Box::new(AlwaysIgnore));
         c.push(Box::new(EmitQuit));
         assert!(matches!(c.handle_event(&tick()), Some(Action::Quit)));
-        c.layers.pop();
+        c.pop();
         assert!(c.handle_event(&tick()).is_none());
     }
 
