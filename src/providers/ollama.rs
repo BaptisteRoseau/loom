@@ -289,6 +289,22 @@ impl LlmProvider for Ollama {
         false
     }
 
+    async fn list_models(&self) -> anyhow::Result<Vec<String>> {
+        #[derive(serde::Deserialize)]
+        struct TagsResponse {
+            models: Vec<ModelEntry>,
+        }
+        #[derive(serde::Deserialize)]
+        struct ModelEntry {
+            name: String,
+        }
+
+        let url = format!("{}/api/tags", self.api_url);
+        let resp = self.client.get(&url).send().await?;
+        let body: TagsResponse = resp.json().await?;
+        Ok(body.models.into_iter().map(|m| m.name).collect())
+    }
+
     async fn complete(&self, input: Input) -> Result<Output> {
         let request = self.make_request(input, false);
         let response = self
@@ -410,5 +426,23 @@ mod config_tests {
         };
         let provider = Ollama::from(cfg);
         assert!(provider.keep_alive.is_none());
+    }
+
+    #[test]
+    fn parse_tags_response() {
+        let json = r#"{"models":[{"name":"llama3.2:3b"},{"name":"mistral:7b"}]}"#;
+
+        #[derive(serde::Deserialize)]
+        struct TagsResponse {
+            models: Vec<ModelEntry>,
+        }
+        #[derive(serde::Deserialize)]
+        struct ModelEntry {
+            name: String,
+        }
+
+        let resp: TagsResponse = serde_json::from_str(json).unwrap();
+        let names: Vec<String> = resp.models.into_iter().map(|m| m.name).collect();
+        assert_eq!(names, vec!["llama3.2:3b", "mistral:7b"]);
     }
 }

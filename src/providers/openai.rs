@@ -357,6 +357,20 @@ impl LlmProvider for OpenAi {
         false
     }
 
+    async fn list_models(&self) -> anyhow::Result<Vec<String>> {
+        Ok(vec![
+            "gpt-4o".to_string(),
+            "gpt-4o-mini".to_string(),
+            "gpt-4-turbo".to_string(),
+            "gpt-4".to_string(),
+            "o1".to_string(),
+            "o1-mini".to_string(),
+            "o3".to_string(),
+            "o3-mini".to_string(),
+            "o4-mini".to_string(),
+        ])
+    }
+
     async fn complete(&self, input: Input) -> Result<Output> {
         let request = self.make_request(input, false);
         let response = self
@@ -481,5 +495,14 @@ mod config_tests {
         assert_eq!(provider.max_output_tokens, Some(2048));
         assert_eq!(provider.context_length, 64_000);
         assert_eq!(provider.temperature, 0.7);
+    }
+
+    #[tokio::test]
+    async fn list_models_returns_known_ids() {
+        use crate::config::providers::OpenAiConfig;
+        let p = OpenAi::from(OpenAiConfig::default());
+        let models = p.list_models().await.unwrap();
+        assert!(!models.is_empty());
+        assert!(models.contains(&"gpt-4o".to_string()));
     }
 }

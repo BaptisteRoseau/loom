@@ -352,6 +352,17 @@ impl LlmProvider for Anthropic {
         self.model.contains("claude-3-7")
     }
 
+    async fn list_models(&self) -> anyhow::Result<Vec<String>> {
+        Ok(vec![
+            "claude-opus-4-7".to_string(),
+            "claude-sonnet-4-6".to_string(),
+            "claude-haiku-4-5-20251001".to_string(),
+            "claude-3-5-sonnet-20241022".to_string(),
+            "claude-3-5-haiku-20241022".to_string(),
+            "claude-3-opus-20240229".to_string(),
+        ])
+    }
+
     async fn complete(&self, input: Input) -> Result<Output> {
         let request = self.make_request(input, false);
         let response = self
@@ -497,5 +508,14 @@ mod config_tests {
         assert_eq!(provider.max_tokens, 4096);
         assert_eq!(provider.context_length, 100_000);
         assert_eq!(provider.temperature, Some(0.5));
+    }
+
+    #[tokio::test]
+    async fn list_models_returns_known_ids() {
+        use crate::config::providers::AnthropicConfig;
+        let p = Anthropic::from(AnthropicConfig::default());
+        let models = p.list_models().await.unwrap();
+        assert!(!models.is_empty());
+        assert!(models.contains(&"claude-sonnet-4-6".to_string()));
     }
 }

@@ -273,6 +273,17 @@ impl LlmProvider for Google {
         false
     }
 
+    async fn list_models(&self) -> anyhow::Result<Vec<String>> {
+        Ok(vec![
+            "gemini-2.5-pro-preview-05-06".to_string(),
+            "gemini-2.5-flash-preview-04-17".to_string(),
+            "gemini-2.0-flash".to_string(),
+            "gemini-2.0-flash-lite".to_string(),
+            "gemini-1.5-pro".to_string(),
+            "gemini-1.5-flash".to_string(),
+        ])
+    }
+
     async fn complete(&self, input: Input) -> Result<Output> {
         let mut request = GenerateContentRequest::from(input);
         request.model = self.model.clone();
@@ -377,5 +388,14 @@ mod config_tests {
         assert_eq!(provider.api_url, "https://custom.googleapis.com");
         assert_eq!(provider.model, "gemini-1.5-pro");
         assert_eq!(provider.context_length, 500_000);
+    }
+
+    #[tokio::test]
+    async fn list_models_returns_known_ids() {
+        use crate::config::providers::GoogleConfig;
+        let p = Google::from(GoogleConfig::default());
+        let models = p.list_models().await.unwrap();
+        assert!(!models.is_empty());
+        assert!(models.contains(&"gemini-2.0-flash".to_string()));
     }
 }

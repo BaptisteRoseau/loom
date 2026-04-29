@@ -12,6 +12,8 @@ pub trait LlmProvider: Send + Sync {
     fn supports_tools(&self) -> bool;
     fn supports_thinking(&self) -> bool;
 
+    async fn list_models(&self) -> Result<Vec<String>>;
+
     async fn complete(&self, input: Input) -> Result<Output>;
     async fn stream_complete(
         &self,
