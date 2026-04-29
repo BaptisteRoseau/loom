@@ -13,5 +13,5 @@ pub(super) const DEFAULT_GOOGLE_MODEL: &str = "gemini-2.0-flash";
 pub(super) const DEFAULT_GOOGLE_CONTEXT_LENGTH: usize = 1_048_576;
 
 pub(super) const DEFAULT_OLLAMA_API_URL: &str = "http://localhost:11434";
-pub(super) const DEFAULT_OLLAMA_MODEL: &str = "llama3.2";
+pub(super) const DEFAULT_OLLAMA_MODEL: &str = "llama3.2:3b";
 pub(super) const DEFAULT_OLLAMA_CONTEXT_LENGTH: usize = 8192;
