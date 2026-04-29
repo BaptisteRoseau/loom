@@ -12,7 +12,4 @@ pub enum EventResult {
 pub trait Component {
     fn handle_event(&mut self, event: &Event) -> EventResult;
     fn render(&mut self, area: Rect, buf: &mut Buffer);
-    fn cursor_position(&self) -> Option<(u16, u16)> {
-        None
-    }
 }

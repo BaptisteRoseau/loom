@@ -43,10 +43,6 @@ impl App {
     fn handle_action(&mut self, action: Action) {
         match action {
             Action::Submit(history) => self.spawn_llm_task(history),
-            Action::Navigate(_) => {}
-            Action::PopScreen => {
-                self.compositor.pop();
-            }
             Action::Quit => self.running = false,
             Action::Chunk(_) | Action::StreamDone | Action::StreamError(_) => {}
         }

@@ -35,10 +35,6 @@ impl EventHandler {
             .ok_or_eyre("Failed to receive event")
     }
 
-    pub fn send(&self, action: Action) {
-        let _ = self.sender.send(Event::App(action));
-    }
-
     pub fn sender(&self) -> mpsc::UnboundedSender<Event> {
         self.sender.clone()
     }

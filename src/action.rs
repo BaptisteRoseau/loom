@@ -7,12 +7,4 @@ pub enum Action {
     StreamDone,
     StreamError(String),
     Quit,
-    Navigate(Route),
-    PopScreen,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Route {
-    Settings,
-    NewSession,
 }

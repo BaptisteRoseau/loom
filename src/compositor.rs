@@ -4,14 +4,9 @@ use crate::action::Action;
 use crate::event::Event;
 use crate::ui::component::{Component, EventResult};
 
+#[derive(Default)]
 pub struct Compositor {
     layers: Vec<Box<dyn Component>>,
-}
-
-impl Default for Compositor {
-    fn default() -> Self {
-        Self { layers: Vec::new() }
-    }
 }
 
 impl Compositor {
@@ -21,10 +16,6 @@ impl Compositor {
 
     pub fn push(&mut self, component: Box<dyn Component>) {
         self.layers.push(component);
-    }
-
-    pub fn pop(&mut self) -> Option<Box<dyn Component>> {
-        self.layers.pop()
     }
 
     pub fn handle_event(&mut self, event: &Event) -> Option<Action> {
@@ -119,7 +110,7 @@ mod tests {
         c.push(Box::new(AlwaysIgnore));
         c.push(Box::new(EmitQuit));
         assert!(matches!(c.handle_event(&tick()), Some(Action::Quit)));
-        c.pop();
+        c.layers.pop();
         assert!(c.handle_event(&tick()).is_none());
     }
 
