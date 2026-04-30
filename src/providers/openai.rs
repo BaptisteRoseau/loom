@@ -51,17 +51,16 @@ impl From<crate::config::providers::OpenAiConfig> for OpenAi {
 
 // ── Native request types ──────────────────────────────────────────────────────
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize)]
 pub struct Request {
     pub model: String,
     pub messages: Vec<NativeMessage>,
     pub stream: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u32>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub stop: Vec<String>,
     pub temperature: f32,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_choice: Option<ToolChoice>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tools: Vec<NativeTool>,
@@ -121,12 +120,11 @@ pub struct NativeTool {
     pub function: FunctionDef,
 }
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize, Deserialize)]
 pub struct FunctionDef {
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub parameters: Option<Value>,
 }
 

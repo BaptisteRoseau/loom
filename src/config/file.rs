@@ -36,6 +36,7 @@ fn workspace_root() -> PathBuf {
     }
 }
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileConfig {
     pub(crate) debug: Option<bool>,
@@ -47,6 +48,7 @@ pub(crate) struct FileConfig {
     pub(crate) ollama: Option<FileOllamaConfig>,
 }
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileAnthropicConfig {
     pub(crate) api_url: Option<String>,
@@ -55,6 +57,7 @@ pub(crate) struct FileAnthropicConfig {
     pub(crate) context_length: Option<usize>,
     pub(crate) temperature: Option<f32>,
 }
+
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileOpenAiConfig {
@@ -65,12 +68,14 @@ pub(crate) struct FileOpenAiConfig {
     pub(crate) temperature: Option<f32>,
 }
 
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileGoogleConfig {
     pub(crate) api_url: Option<String>,
     pub(crate) model: Option<String>,
     pub(crate) context_length: Option<usize>,
 }
+
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub(crate) struct FileOllamaConfig {

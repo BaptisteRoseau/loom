@@ -47,16 +47,15 @@ impl From<crate::config::providers::OllamaConfig> for Ollama {
 
 // ── Native request types ──────────────────────────────────────────────────────
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize)]
 pub struct ChatRequest {
     pub model: String,
     pub messages: Vec<ChatMessage>,
     pub stream: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_alive: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub options: Option<ChatOptions>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(skip_serializing_if = "Vec::is_empty")]1
     pub tools: Vec<OllamaTool>,
 }
 
@@ -93,25 +92,21 @@ pub enum OllamaTool {
     Function { function: OllamaFunctionDef },
 }
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize, Deserialize)]
 pub struct OllamaFunctionDef {
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub parameters: Option<Value>,
 }
 
 // https://github.com/ollama/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize, Default)]
 pub struct ChatOptions {
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub num_ctx: Option<usize>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub temperature: Option<f32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub stop: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub top_p: Option<f32>,
 }
 

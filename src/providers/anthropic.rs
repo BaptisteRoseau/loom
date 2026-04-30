@@ -52,22 +52,17 @@ impl From<crate::config::providers::AnthropicConfig> for Anthropic {
 
 // ── Native request types ──────────────────────────────────────────────────────
 
+#[serde_with::skip_serializing_none]
 #[derive(Debug, Serialize)]
 pub struct Request {
     pub model: String,
     pub max_tokens: u32,
     pub messages: Vec<NativeMessage>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tools: Vec<Tool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_choice: Option<ToolChoice>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub system: Option<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub stop_sequences: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub temperature: Option<f32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub stream: Option<bool>,
 }
 

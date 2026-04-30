@@ -1,8 +1,11 @@
 # TODO:
 
+- [ ] Skip null serializatioin when saving/loading config
 - [ ] See dirac system prompt
-- [ ] Providers
-- [ ] Terminal UI: Chat + tree for recursive tasks
+- [X] Providers
+- [ ] Terminal UI:
+    - [X] Chat
+    - [ ] tree for recursive tasks
 - [ ] Async main loop -> spawn threads and do tasks asynchronously
 - [ ] subagent (everything is a subagent actually)
 - [ ] Skills management
@@ -23,6 +26,7 @@
     - [ ] URL/port restrictions
     - [ ] run script
     - [ ] installation script
+- [ ] LSP support ?
 
 Bonus: Include tools that make skills based on other tools (ex: openapi to skill, MCP to skill etc..)
 
