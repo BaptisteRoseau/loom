@@ -55,7 +55,7 @@ pub struct ChatRequest {
     pub stream: bool,
     pub keep_alive: Option<String>,
     pub options: Option<ChatOptions>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]1
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tools: Vec<OllamaTool>,
 }
 
